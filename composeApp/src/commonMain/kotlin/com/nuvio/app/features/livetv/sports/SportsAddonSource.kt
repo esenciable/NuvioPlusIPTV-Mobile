@@ -287,6 +287,15 @@ internal object SportsAddonSource {
     )
 
     const val SOURCE_ID = "addon:sports"
+
+    /**
+     * Whether a channel is a sports STREAM rather than a channel of a playlist or the guide. Two
+     * origins qualify: the user's add-ons ([SOURCE_ID]) and our own addon, whose links are read from
+     * its feed ([SportsEsencialAddon.SOURCE_ID]). Both are minted per game and carry no guide, so
+     * any site that asks "is this a sports stream?" has to ask it here.
+     */
+    fun isStreamSource(sourceId: String): Boolean =
+        sourceId == SOURCE_ID || sourceId == SportsEsencialAddon.SOURCE_ID
     private val NO_RESULT = Found(emptyList(), emptyList())
     /** Above a guess, below a channel you picked yourself. */
     const val ADDON_SCORE = 100

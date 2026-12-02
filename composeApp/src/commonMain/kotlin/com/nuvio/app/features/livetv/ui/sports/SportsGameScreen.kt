@@ -169,7 +169,7 @@ private fun GameBody(ev: SportsEvent, actions: SportsActions) {
     val showScore = ev.hasScore && !hide
     val matches = allMatches[ev.id].orEmpty()
     // Recording and "fix channel" work on your own playlists' channels, not on an addon's streams.
-    val ownChannels = remember(matches) { matches.filter { it.channel.sourceId != SportsAddonSource.SOURCE_ID } }
+    val ownChannels = remember(matches) { matches.filter { !SportsAddonSource.isStreamSource(it.channel.sourceId) } }
     // Your sports addons (HighFly, StremVerse…): streams for this game, or replays once it's over.
     androidx.compose.runtime.DisposableEffect(ev.id) {
         repo.openGame(ev)
@@ -286,7 +286,7 @@ private fun GameBody(ev: SportsEvent, actions: SportsActions) {
                 m = m, copies = copies.size, ev = ev, use24h = use24h,
                 onPlay = { c -> actions.onPlay(c.channel, ev.title) },
                 onLongPress = { c ->
-                    if (c.channel.sourceId != SportsAddonSource.SOURCE_ID) {
+                    if (!SportsAddonSource.isStreamSource(c.channel.sourceId)) {
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress); channelMenu = c
                     }
                 },
