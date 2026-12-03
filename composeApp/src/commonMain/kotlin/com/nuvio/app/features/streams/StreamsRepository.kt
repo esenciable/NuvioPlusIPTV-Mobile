@@ -171,7 +171,9 @@ object StreamsRepository {
         val serverSources = ServerStreams.sources(type, videoId, season, episode, forceRefresh) +
             // The built-in PPCinees/DramaGo catalogue, next to Magis: resolved by TMDB id, and its
             // CDN requests are signed by the player because only the app can rewrite a segment.
-            PpcineesStreams.sources(type, videoId) +
+            // A series rides the same call with its season and episode, which is what picks the
+            // season entry and the episode inside it.
+            PpcineesStreams.sources(type, videoId, season, episode) +
             if (isNativeServerRequest) emptyList() else OnDemandStreams.sources(type, videoId, parentMetaId, season, episode)
         val preferredGroupIds = serverSources.filter { it.preferred }.mapTo(mutableSetOf()) { it.addonId }
         val installedAddons = if (isNativeServerRequest) emptyList() else AddonRepository.uiState.value.addons.enabledAddons()

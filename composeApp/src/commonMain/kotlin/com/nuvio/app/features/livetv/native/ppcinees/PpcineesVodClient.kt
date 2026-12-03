@@ -71,18 +71,34 @@ internal class PpcineesVodClient(
 
     /**
      * `POST /api/search/result` with **only** `kw` and `pn=1` — a `type_pid` here makes the portal
-     * answer zero items (S2) — and the item the year/coverage rules of [ppcineesSelectItem] pick.
+     * answer zero items (S2) — and the item the exact title/year rules of [ppcineesSelectItem] pick.
      *
-     * `null` when the search fails, when the answer is empty and when nothing is close enough.
+     * `null` when the search fails, when the answer is empty and when nothing is exactly that title.
      */
     suspend fun search(title: String, year: Int? = null): PpcineesVodItem? {
         val keyword = title.trim()
         if (keyword.isEmpty()) return null
-        if (!ensureInitialized()) return null
-        val json = request(SEARCH_PATH, "kw=${formEncode(keyword)}&pn=1") ?: return null
-        val item = ppcineesSelectItem(PpcineesParser.parseSearch(json), listOf(keyword), year)
+        val item = ppcineesSelectItem(searchAll(keyword), listOf(keyword), year)
         ppcineesLog("api: search \"$keyword\" ($year) -> ${item?.id ?: "sin candidato"}")
         return item
+    }
+
+    /**
+     * EVERY candidate `search/result` answers for [title], in the portal's order.
+     *
+     * A series is published as one entry per season (`"<Serie> - Temporada N"`), so the caller needs
+     * the whole list to keep the requested season ([ppcineesSelectSeasonItem]); the movie uses
+     * [search], which picks from this same list.
+     *
+     * Empty when the search fails: a dead portal and a title that does not exist are the same
+     * "nothing to play" for the caller.
+     */
+    suspend fun searchAll(title: String): List<PpcineesVodItem> {
+        val keyword = title.trim()
+        if (keyword.isEmpty()) return emptyList()
+        if (!ensureInitialized()) return emptyList()
+        val json = request(SEARCH_PATH, "kw=${formEncode(keyword)}&pn=1") ?: return emptyList()
+        return PpcineesParser.parseSearch(json)
     }
 
     /**

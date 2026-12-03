@@ -92,4 +92,94 @@ internal object PpcineesFixtures {
         "omz2N8YAxJcXrdzTbuvbmNKUBTNRzfVctBFPrlVF2kmvUWzqdFb0vgg3cYkPdOFdDEnBB3bojr0FSqXMzzwgqqlb" +
         "MUSa7VkrsHU6ExRP44cnH2G4nZ4oUxtjvxyjYRGT2ATMiSg1DOHCGcWAQu4xgszvJW/Cm+nE35b1KzL7uOswdNtk" +
         "hjYu4paBIHtOUSRhJucU67Wgan3Op+Rv/HpjKceM4cDN6J0zl/jjXw=="
+
+    // ------------------------------------------------------------------------------------------
+    // Movie selection: `search/result` for the two titles of `tt37287335` (Obsesión, 2026),
+    // captured from the live portal on 2026-12-03. The localized keyword answers ONLY near-matches
+    // — the first one is a series entry of the SAME year — while the original keyword answers the
+    // film: these two lists are the whole bug.
+    //
+    // Kept as DECRYPTED JSON: which candidate the selection rules must (and must not) pick is
+    // orthogonal to the envelope the two bodies above already cover.
+    // ------------------------------------------------------------------------------------------
+
+    /** The film: first item of `kw=Obsession`, i.e. Obsesión (2026, `tt37287335`). */
+    const val OBSESSION_ID = "1546596398"
+    const val OBSESSION_ORIGINAL_NAME = "Obsession"
+    const val OBSESSION_YEAR = "2026"
+
+    /** `POST /api/search/result` with `kw=Obsession&pn=1`. */
+    const val OBSESSION_SEARCH_BODY =
+        """{"code":10000,"message":"\u00e9xito","result":[""" +
+            """{"id":1546596398,"vod_name":"Obsession","vod_pic":"","type_pid":1,"vod_year":"2026"}""" +
+            "]}"
+
+    /**
+     * `POST /api/search/result` with `kw=Obsesión&pn=1`: three real near-matches, none of them the
+     * 2026 film. `336464287` is a series entry that even carries the requested year — a length- or
+     * token-coverage score happily picks it — and `817643841` is a homonym of another year.
+     */
+    const val OBSESION_SEARCH_BODY =
+        """{"code":10000,"message":"\u00e9xito","result":[""" +
+            """{"id":336464287,"vod_name":"Prohibida Obsesi\u00f3n - Temporada 1","vod_pic":"","type_pid":1,"vod_year":"2026"},""" +
+            """{"id":817643841,"vod_name":"Obsesi\u00f3n - Temporada 1","vod_pic":"","type_pid":1,"vod_year":"2023"},""" +
+            """{"id":1379146487,"vod_name":"Whiplash. M\u00fasica y obsesi\u00f3n","vod_pic":"","type_pid":1,"vod_year":"2014"}""" +
+            "]}"
+
+    // ------------------------------------------------------------------------------------------
+    // Series: `search/result` for `kw=Tulsa King` (one entry per season) and `info_new` for the
+    // season 4 entry, captured from the live portal on 2026-12-03.
+    //
+    // The four search entries are the capture verbatim, in the portal's own order — which starts
+    // with the season 4 entry, so a test that resolves season 4 proves nothing about the order.
+    // Episode 7's URL and the collection numbers are the capture; the paths of episodes 1-6 are
+    // shape-only (one distinct path each) so a test can tell them apart, and the host is the
+    // portal's CDN from the older capture above.
+    // ------------------------------------------------------------------------------------------
+
+    /** The `vod_id` of `Tulsa King - Temporada 4`, the entry that carries the season 4 episodes. */
+    const val TULSA_KING_SEASON_ID = "1252273993"
+
+    /** The season 4 entries of the other seasons, in the order the answer lists them. */
+    const val TULSA_KING_SEASON_1_ID = "535644806"
+    const val TULSA_KING_SEASON_3_ID = "1859645014"
+    const val TULSA_KING_SEASON_2_ID = "1558138679"
+
+    /** Every episode of that season: 7, numbered `title` "1"…"7" and `collection` 1…7. */
+    const val TULSA_KING_EPISODE_COUNT = 7
+
+    /** Episode 7, verbatim from the capture. */
+    const val TULSA_KING_EPISODE_7_URL =
+        "http://79d12.j5t2n.com/vod/1/2026/11/28/6904b3fc2277/index5.m3u8"
+
+    /** Episode 7 is the captured path; the others are synthetic, one distinct path each. */
+    fun tulsaKingEpisodeUrl(episode: Int): String =
+        if (episode == 7) {
+            TULSA_KING_EPISODE_7_URL
+        } else {
+            "http://79d12.j5t2n.com/vod/1/2026/11/28/6904b3fc2277/ep$episode/index5.m3u8"
+        }
+
+    /** `POST /api/search/result` with `kw=Tulsa King&pn=1`. */
+    const val TULSA_KING_SEARCH_BODY =
+        """{"code":10000,"message":"\u00e9xito","result":[""" +
+            """{"id":1252273993,"vod_name":"Tulsa King - Temporada 4","vod_pic":"","type_pid":2,"vod_year":"2026"},""" +
+            """{"id":535644806,"vod_name":"Tulsa King - Temporada 1","vod_pic":"","type_pid":2,"vod_year":"2022"},""" +
+            """{"id":1859645014,"vod_name":"Tulsa King - Temporada 3","vod_pic":"","type_pid":2,"vod_year":"2025"},""" +
+            """{"id":1558138679,"vod_name":"Tulsa King - Temporada 2","vod_pic":"","type_pid":2,"vod_year":"2022"}""" +
+            "]}"
+
+    /** Every episode of the captured season 4: 7 entries, `title` = the episode number as text. */
+    val TULSA_KING_S4_INFO_BODY: String = buildString {
+        append("""{"code":10000,"message":"\u00e9xito","result":{"vod_name":"Tulsa King - Temporada 4",""")
+        append(""""vod_collection":[""")
+        for (episode in 1..TULSA_KING_EPISODE_COUNT) {
+            if (episode > 1) append(",")
+            append(
+                """{"id":${460849192L + episode},"title":"$episode","source_id":1000,"vod_id":"$TULSA_KING_SEASON_ID",""" +
+                    """"collection":$episode,"vod_url":"${tulsaKingEpisodeUrl(episode)}","duration":"00:38:50","is_p2p":1}""",
+            )
+        }
+        append("]}}")
+    }
 }

@@ -92,6 +92,54 @@ class PpcineesVodClientTest {
     }
 
     @Test
+    fun `searchAll answers every candidate the portal lists, in its own order`() = runTest {
+        // A series is published as one entry per season, so the caller needs the whole list to pick
+        // the season it wants; `search` is the same call with the movie selection applied to it.
+        val transport = FakeTransport(
+            mapOf(
+                "/api/public/init" to INIT_JSON,
+                "/api/search/result" to PpcineesFixtures.TULSA_KING_SEARCH_BODY,
+            ),
+        )
+
+        val candidates = client(transport).searchAll("Tulsa King")
+
+        assertEquals(
+            listOf(
+                PpcineesFixtures.TULSA_KING_SEASON_ID,
+                PpcineesFixtures.TULSA_KING_SEASON_1_ID,
+                PpcineesFixtures.TULSA_KING_SEASON_3_ID,
+                PpcineesFixtures.TULSA_KING_SEASON_2_ID,
+            ),
+            candidates.map { it.id },
+        )
+        // ONE request, still `kw`+`pn` only.
+        assertEquals(listOf("kw=Tulsa+King&pn=1"), transport.calls.filter { it.url.endsWith("/api/search/result") }.map { it.body })
+    }
+
+    @Test
+    fun `searchAll on a blank title or a dead portal answers nothing`() = runTest {
+        val transport = FakeTransport(
+            mapOf(
+                "/api/public/init" to INIT_JSON,
+                "/api/search/result" to PpcineesFixtures.TULSA_KING_SEARCH_BODY,
+            ),
+        )
+
+        assertEquals(emptyList(), client(transport).searchAll("   "))
+        // A dead portal and a title that does not exist are the same "nothing to play".
+        assertEquals(
+            emptyList(),
+            PpcineesVodClient(
+                send = { _, _, _ -> throw IllegalStateException("sin red") },
+                decrypt = DECODE,
+                nowMs = { NOW_MS },
+                deviceId = { DEVICE_ID },
+            ).searchAll("Tulsa King"),
+        )
+    }
+
+    @Test
     fun `a search with no reasonable match resolves to nothing`() = runTest {
         val transport = FakeTransport(
             mapOf(

@@ -71,6 +71,38 @@ class PpcineesParserTest {
     }
 
     @Test
+    fun `an episode entry carries its number in title and collection`() {
+        // The portal numbers a series episode twice: `title` is the number as text ("7") and
+        // `collection` is the same number as an int. The selection reads both.
+        val entry = PpcineesParser.parseSource(
+            """{"id":1,"title":"7","collection":7,"vod_url":"http://host/vod/1/a/index5.m3u8","is_p2p":1}""",
+        )
+
+        assertEquals("7", entry?.title)
+        assertEquals(7, entry?.collection)
+    }
+
+    @Test
+    fun `a movie entry without a number keeps the defaults`() {
+        // A film's collection has ONE entry and the number means nothing, so an answer without
+        // `title`/`collection` still parses — `title` empty and `collection` null.
+        val entry = PpcineesParser.parseSource(
+            """{"id":1,"vod_url":"http://host/vod/1/a/index5.m3u8","is_p2p":0}""",
+        )
+
+        assertEquals("", entry?.title)
+        assertNull(entry?.collection)
+    }
+
+    @Test
+    fun `the captured season lists its episodes by number`() {
+        val entries = PpcineesParser.parseInfo(PpcineesFixtures.TULSA_KING_S4_INFO_BODY)?.sources.orEmpty()
+
+        assertEquals((1..PpcineesFixtures.TULSA_KING_EPISODE_COUNT).toList(), entries.map { it.collection })
+        assertEquals((1..PpcineesFixtures.TULSA_KING_EPISODE_COUNT).map(Int::toString), entries.map { it.title })
+    }
+
+    @Test
     fun `info_new skips the url-less entries instead of failing the whole call`() {
         val json = """
             {"code":10000,"message":"exito","result":{"vod_name":"X","vod_collection":[
