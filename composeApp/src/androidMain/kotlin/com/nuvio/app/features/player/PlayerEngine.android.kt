@@ -80,6 +80,8 @@ import com.nuvio.app.features.autosync.AutoSyncPreferencesRepository
 import com.nuvio.app.features.autosync.LIBMPV_AUTOSYNC_FILE_PREFIX
 import com.nuvio.app.features.autosync.rememberAutoSyncCoordinator
 import com.nuvio.app.features.autosync.rememberLibmpvAutoSyncCoordinator
+import com.nuvio.app.features.livetv.native.ppcinees.PpcineesAndroid
+import com.nuvio.app.features.livetv.native.ppcinees.PpcineesCdnDataSourceFactory
 import com.nuvio.app.R
 import com.nuvio.app.features.streams.normalizeStreamType
 import `is`.xyz.mpv.MPV
@@ -379,6 +381,10 @@ private fun ExoPlayerSurface(
         playerSettings.vodCacheSizeMb,
     ) {
         val loopbackSource = isLoopbackPlaybackSource(sourceUrl)
+        // The stream list can only resolve a PPCinees/DramaGo title after this install's `device_id`
+        // exists (the portal mints the anonymous user against it), and this composition is the
+        // Android point that runs before the player opens the playlist. Idempotent: one read.
+        PpcineesAndroid.initialize(context)
         val upstream = PlatformPlaybackDataSourceFactory.create(
             context = context,
             defaultRequestHeaders = sanitizedSourceHeaders,
@@ -419,9 +425,14 @@ private fun ExoPlayerSurface(
                 sizeMb = playerSettings.vodCacheSizeMb,
             )
         }
-        SubtitleRoutingDataSourceFactory(
-            media = media,
-            subtitles = subtitleDataSourceFactory(context, externalSubtitles),
+        // PPCinees/DramaGo: its CDN refuses every media request that is not signed for that exact
+        // pathname, and the master's segments are relative and unsigned, so the signature is added
+        // per open — playlist, each segment, each key. Any other URL passes through untouched.
+        PpcineesCdnDataSourceFactory(
+            upstream = SubtitleRoutingDataSourceFactory(
+                media = media,
+                subtitles = subtitleDataSourceFactory(context, externalSubtitles),
+            ),
         )
     }
 

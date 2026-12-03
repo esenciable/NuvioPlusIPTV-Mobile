@@ -15,6 +15,7 @@ import com.nuvio.app.features.player.PlayerSettingsRepository
 import com.nuvio.app.features.plugins.PluginRepository
 import com.nuvio.app.features.plugins.pluginContentId
 import com.nuvio.app.features.plugins.PluginsUiState
+import com.nuvio.app.features.livetv.native.ppcinees.PpcineesStreams
 import com.nuvio.app.features.livetv.ondemand.OnDemandStreams
 import com.nuvio.app.features.servers.ServerStreams
 import kotlinx.coroutines.CoroutineScope
@@ -168,6 +169,9 @@ object StreamsRepository {
 
         val isNativeServerRequest = ServerStreams.isNativeRequest(videoId)
         val serverSources = ServerStreams.sources(type, videoId, season, episode, forceRefresh) +
+            // The built-in PPCinees/DramaGo catalogue, next to Magis: resolved by TMDB id, and its
+            // CDN requests are signed by the player because only the app can rewrite a segment.
+            PpcineesStreams.sources(type, videoId) +
             if (isNativeServerRequest) emptyList() else OnDemandStreams.sources(type, videoId, parentMetaId, season, episode)
         val preferredGroupIds = serverSources.filter { it.preferred }.mapTo(mutableSetOf()) { it.addonId }
         val installedAddons = if (isNativeServerRequest) emptyList() else AddonRepository.uiState.value.addons.enabledAddons()

@@ -4,6 +4,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import com.nuvio.app.features.autosync.AutoSyncPreferencesAndroid
 import com.nuvio.app.features.livetv.LiveTvPreferencesAndroid
+import com.nuvio.app.features.livetv.native.ppcinees.PpcineesAndroid
 import com.nuvio.app.features.livetv.LiveTvStartup
 import android.os.Bundle
 import androidx.activity.compose.setContent
@@ -92,6 +93,7 @@ open class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         AutoSyncPreferencesAndroid.initialize(applicationContext) // AutoSync hook
         LiveTvPreferencesAndroid.initialize(applicationContext) // Live TV hook
+        PpcineesAndroid.initialize(applicationContext) // DramaGo device identity, before any request
         LiveTvStartup.start() // Live TV hook: background updates and Drive sync
         window.setBackgroundDrawableResource(R.color.nuvio_background)
         pipRemoteActionReceiver = PipRemoteActionReceiver.register(this)
