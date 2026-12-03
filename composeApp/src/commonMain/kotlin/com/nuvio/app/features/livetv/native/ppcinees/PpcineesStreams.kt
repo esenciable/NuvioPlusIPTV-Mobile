@@ -25,7 +25,7 @@ import com.nuvio.app.features.streams.StreamProxyHeaders
 internal object PpcineesStreams {
 
     const val GROUP_ID = "ppcinees:vod"
-    const val GROUP_NAME = "DramaGo"
+    const val GROUP_NAME = "EsencialVOD"
 
     private val client by lazy { PpcineesVodClient() }
     private val titleLookup by lazy { MobileMagisTitleLookup() }
@@ -73,7 +73,7 @@ internal object PpcineesStreams {
             StreamItem(
                 name = GROUP_NAME,
                 title = GROUP_NAME,
-                description = if (source.isP2p) "DramaGo · P2P" else "DramaGo",
+                description = if (source.isP2p) "EsencialVOD · P2P" else "EsencialVOD",
                 url = source.url,
                 addonName = GROUP_NAME,
                 addonId = GROUP_ID,
